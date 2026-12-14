@@ -1,0 +1,245 @@
+---
+layout: null
+permalink: /projects/einthusan-library/demo/
+sitemap: false
+---
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>Movie library</title>
+<script>(() => {
+  const key = 'movie-library.theme';
+  const modes = ['system', 'light', 'dark'];
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  const asked = new URLSearchParams(location.search).get('theme');
+  let mode = 'system', control;
+  try { mode = localStorage.getItem(key) || mode; } catch {}
+  if (!modes.includes(mode)) mode = 'system';
+  function apply() {
+    document.documentElement.dataset.palette = mode === 'system' ? (system.matches ? 'dark' : 'light') : mode;
+    if (control) control.value = mode;
+  }
+  function choose(value) {
+    mode = value;
+    try { localStorage.setItem(key, mode); } catch {}
+    apply();
+  }
+  if (modes.includes(asked)) {
+    choose(asked);
+    const url = new URL(location.href); url.searchParams.delete('theme'); history.replaceState(null, '', url);
+  } else apply();
+  if (system.addEventListener) system.addEventListener('change', apply);
+  else system.addListener(apply);
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) {
+      mode = modes.includes(event.newValue) ? event.newValue : 'system'; apply();
+    }
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    control = document.querySelector('#theme');
+    if (control) { control.value = mode; control.addEventListener('change', () => choose(control.value)); }
+  });
+})();
+</script><style>:root {
+  color-scheme:light; --bg:#fdf6e3; --card:#eee8d5; --text:#073642; --muted:#586e75;
+  --line:#657b83; --accent:#073642; --button:#073642; --on-button:#fdf6e3; --danger:#073642; --warn:#cb4b16; --focus:#268bd2;
+  font:18px/1.45 system-ui; background:var(--bg);color:var(--text)
+}
+:root[data-palette="dark"] {
+  color-scheme:dark; --bg:#002b36; --card:#073642; --text:#eee8d5; --muted:#93a1a1;
+  --line:#839496; --accent:#eee8d5; --button:#2aa198; --on-button:#002b36; --danger:#eee8d5; --warn:#dc322f; --focus:#b58900
+}
+body{max-width:54rem;margin:clamp(1rem,6vw,5rem) auto;padding:0 1rem}
+header,nav,.theme,form div,li{display:flex;align-items:center;gap:.75rem}
+header,nav,li{justify-content:space-between}header,nav{flex-wrap:wrap}
+h1{margin:.35rem 0}h2{margin:1.5rem 0 .5rem}
+a{color:var(--accent);text-decoration-color:#2aa198;text-underline-offset:.18em;font-weight:650}
+input,button,select{font:inherit;border-radius:.35rem;padding:.55rem .8rem}
+select,input{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+.theme{font-size:.9rem;color:var(--muted)}select{padding:.35rem}
+form,li{background:var(--card);border-radius:.6rem;padding:1rem}
+form{margin-top:1rem}form label,small{display:block}form label{margin-bottom:.5rem}
+input{flex:1;min-width:0}button{cursor:pointer;background:var(--button);color:var(--on-button);border:1px solid transparent}
+button.delete{color:var(--danger);background:transparent;border-color:var(--warn)}
+button.delete:not(:disabled):is(:hover,:focus-visible){background:var(--danger);color:var(--bg);box-shadow:inset 0 0 0 1px var(--warn)}
+dialog{max-width:min(29rem,85vw);color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:1.4rem}
+dialog::backdrop{background:rgba(0,20,26,.72)}dialog h2{margin:0}dialog form{padding:0;display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}button:disabled{opacity:.6}
+ul{list-style:none;padding:0}li{margin:.6rem 0}li div{min-width:0;overflow-wrap:anywhere}li.current{box-shadow:inset 4px 0 #2aa198}
+small,#message,#status{color:var(--muted)}#message{min-height:1.45em;margin:.45rem 0}
+.player{max-width:70rem}.player video{display:block;width:100%;max-height:75vh;background:black}
+@media(max-width:480px){form div{flex-wrap:wrap}input{flex-basis:65%}body{padding:0 .75rem}}
+</style>
+<main id="library"><header><h1>Movie library</h1><label class="theme">Theme <select id="theme"><option value="system">System</option><option value="light">Solarized Light</option><option value="dark">Solarized Dark</option></select></label></header><aside aria-label="About this demo" style="border-block:1px solid var(--line);padding:.7rem 0">
+  <strong>Interactive demo</strong> · Fictional titles and a short test clip.
+  Nothing is sent to Einthusan or your home library.
+  <div style="margin-top:.5rem">
+    <button id="example" type="button">Fill sample URL</button>
+    <button id="reset" type="button">Reset demo</button>
+  </div>
+</aside>
+<section id="preview-player" aria-label="Sample player" hidden>
+  <p><a href="#library">← Movie library</a></p>
+  <video controls playsinline preload="metadata" aria-label="Sample animation"></video>
+  <p>Sample animation · play, pause, or seek with the video controls.</p>
+  <a id="save-sample" href="data:video/mp4;base64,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AAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2My4xNi4xMDAAAAAIZnJlZQAAIt5tZGF0AAACrgYF//+q3EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NSByMzIyMiBiMzU2MDVhIC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyNSAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTEgcmVmPTMgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MzoweDExMyBtZT1oZXggc3VibWU9NyBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0xIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MSA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0tMiB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0zIGJfcHlyYW1pZD0yIGJfYWRhcHQ9MSBiX2JpYXM9MCBkaXJlY3Q9MSB3ZWlnaHRiPTEgb3Blbl9nb3A9MCB3ZWlnaHRwPTIga2V5aW50PTI1MCBrZXlpbnRfbWluPTEyIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NDAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAFIWWIhAAn/5sotGHvjM0TDe9pdNVHxeqsmJmFUY5znl+AkXU5JtYl2WDDZK973J3SuAaVQxVKJrmc+93KJIa32vkgyC1qDDsqA1o3UHJqobzFg1crBO2I6cFuRAj3b6Cyh+MMSJemeBmVsuViam9KshbfsCNpS8LZFuCJThxt8v8aawV8tB6bhBBj/cNNFTHtJGcO1QwVpuHP0Of16MNPhX3OkEHfJfwO9ZrFBFKQbQmIgbIZyLgeaZ/Hs773yY8x+serzt1EvMRwUKonkNC2OkBMuBfzkVyF1WajKfp5zRVFoVyNoibKgGTBID7PgbzGnup7ijNmtstfLSEfiJgBC1uGfj5FWgqBjLeT7tR1xmbv3OJlgpo7ZK3oAuvX7mYZ7poIKpuHfkJYIV7F6rUrgiZHmphb8G/qMdx+G4H7f6cerlcMnv9wIoOhnrdZUxNdfPluwgb+c38x1aL9/VwcqhUPWVd++QU2oPjXMa6sZHqUGnOpyd2c/TYUfaU52r7YwS5oqvuB8SV3gCDh4pEn8Qf4nHkSBYYpnPwlcK8cbkvGsM7IwD8rMmUgeXEFsV1NkE5q2K0aZ0GH9zdi8yFM1MwxPWhPOxX2M/UMbzfljz3J+xzDY20/yd+MnVgflDbh8WYuck4eFYDh4rnHEusWY771yEQ2MHOxnEApnihc0CH45x25AQwWC1YCk5u9fYrPbOJ4Et/plpvg9Mmqz+o7a98o1/CBXTnFx6HKbP0A6NRQHNZF5oBUt6aQGPEiJ8+QKNw2wYMdVMDEuVFztFm+bGYudxnTrvuk0bVPQwRJHLeHaF1p7EB6bMw4FwBZj5fZww2LqgyghWem4UMSkq7oDQG2Gntih8vplGAKsWBTk9uk24iff/BRIeCzV9MFGgX+bP5/yES+njjwu4iBPJepbiJO43NE3y9nX1ltlaph+1aU+g03r3+ZM0j0tQ9qL799WP/5u7KVTWQkzffecRq5E8zRlsu4cQ59jVQ8o2xVQgeu1uYul0E51yeMInEF9tP9gWEl/kq46+6TsZhuHYC5v5qAcztavH3M7ME3ovhgt2bvwKjILkaGY1jsFQMivc2aEtfsHOamtlfmaVxYBNwVWGzXivVhA631uZBhXGJcLuywT9YPXF1D8UDgFCf0r+jXhEg+vKiabyAOnRZJRg9Zot6EUYXp30OtYwHAwU15Wv/tsSd/xwtnjYQ3jCB3evmB2CfT4rQA8ks6rLr81G+aCBU+dVAtebWuWeTzA1x3rnzmMNVYEMJT2PPuVOEPv//M3FFuzRIW1/iaA9e4VwLFVsHOZUjYCpvgKGjRBKMZv9exrNJeKmlXzFzjKsH7908zNEpeGubyIKsUgWjNMdkhyCU25ouaYr3VOoCBDmJHKrT7mEGKKIsLulOoqHIUgUBOiYp+nU8R2ZlAEgcWz/vHsyleCp0X1P+3o3ihEatQARDRI6Qg11aYhrfYFLfOX3J/nCEi7pgYNLiyiQO+Utsy//c61/h5vaWgkdmRzJ4NgO1jmMYr9mk3a4U2f6wn+aa/vk7CL3k5lrw1V8wp6eNKdhFRYkpNQ+T66ltvIxuJwoFYEoUSsQ60VgeW3NH0SpfKefRsEBSWk/ZEFAKxJ+CMd8DJNkzaREsHfPpa3vC9rtMoPSliduNB5kf613ILujTzGYrL10ixgMyUKFYZ7u/bnjrNbZlaS85aXEg5xDXPOFQDGBqvH532c0X8jZnUalVbpXce/UL8dRrs98t3Fk5HII41AAAAMkGaIWxCf/3xAEsdPmgmlIhJWAt7FYQTvZfqxhEt/ajpdCb/rh3oROQPPE4Hd8unQCjgAAAAX0GaQjwhkymEJ//98QC5U1ubk3I0VJtj1vJBVCBT2FraXVDUFZq4DEPm0ot0KABqEWreEHwQ3z7noFXs+2dfdMPS8TSPmezzURytxKRrI+rB1Trufnw8Q+QlRkHQpf/zAAAAg0GaZEnhDyZTBTwn//3xAEsCHzQOA8QE+Lf7QpGgFBw//4bQK9uW7eMo0YTR+o+6TJvTkriHySDKBlJ30DFCUoxTgrC/yEYr/UQcv1ejvn6IBSkD4GFvDM5JXv9TUvCiNfrF4K4Gq3Bvp3c27doE5DfKORBGILL2FL3Ix+ewFSbTypZAAAAAKQGeg2pJ/xfsjXJ9RNGq1pV4BSAeHBnN/K5J27qf/pXzufsY/2qIp6sTAAAAjEGahknhDyZTBTwn//3xAOTt4EnqDmzAyEk/22Ag4zxXQZFOuwCMUtCC6KM+8jFD3yoH5G6ZehieRFreyAP3zXpI6lXUaWnq6rj8DOZ/Uyh76TfRK4sysfAjZvvZbRWg8x3w73GM2InImnkwaCCdPkmU4DsIEIPPd8POIn6+iB+3JdYLn43Wv6zCa8whAAAAMAGepWpJ/xiKAHbc+TghEvkDQJ5gx+S2CChOeJ7m3PYm4825QECrC2shSEBlPP6NgQAAAF9BmqdJ4Q8mUwIT//3xANzQN1RFknxBWJ7Q7QLnmp8wM3FFy2zcXkrjxRUX3n7aPWcfn+qtDTt3dYkF31HsVhU7fE9LM+7WfF7g85nndWbsY+/zSxiyYyEzhGmvFUBb8QAAAEZBmshJ4Q8mUwIT//3xAN7bUmTDwijSZ/qfPE+Z5qGD7Gldzlee5VjhV+CdPD0It7t7GOp432+En+JGAdkq7nI32U/znUa8AAAASUGa6UnhDyZTAhP//fEaNwdy0pAIKUNX3xep43AEE6MCs4ppouYZYx/ygyCyR1JtUzNNRi9H/Xgh6+z8uyNAUZRnf6lD6UNl7WgAAAA7QZsKSeEPJlMCE//98RsWfb243CABPXyevf3lpc65YOopv65Edz6LqVxHmPmrsPxwvZ6v9TpV/gkFe1cAAACZQZsrSeEPJlMCE//98Rq5iD1QvIAzotz9ncMESqAFWSttJqBYl4d//Q5NprpeBSTnCKmihmW95ks6OaFsEGrIra+iKbSGKm03/hk6/CKgkFZNANKUDI1/Gs01y019urjm12ZLN1/RYtowSYiE+UOvgpPU15xzXxEqiCzgQoFsdA/RKukaKCsFkEFHDiHQu+6vDOq8GDHcvmLTAAAAc0GbTUnhDyZTBRE8J//9XDP28JD7dhOBZfkHt7QB3bVzj4tCcvJoz5FHUE42AJ+F3IjXDvU4NmMFyGGfoitKRDdlgfQEFVq7iRDwmP0hX3OZTt/EA5EzMo3OR8vUBpUMVF/uxBRW6WoKq3rD6l8V3gyjyLAAAAAhAZ9sakn/hKrg58L5b4wN2A4S+zC1Mz7MyLuwY3t6E1OBAAAAR0GbbknhDyZTAhP/+rijqFPgNA8ExWLDAnhpDuNkHJ93vhNvlhvG2zA1E6W7XDYUxqELxJPAQM7vhkZtddSe+udqXvjLBTzBAAAAWEGbj0nhDyZTAhP/+ri5OFPgto8Ew80ZMANpqW+jJRq2GCOgjvsyypzFH+xf1dS4MI/3fDU775OS9tD6BLJsrZAr0GZh6Qx07zjIRmFGaDlU8e8vwcvViO0AAABxQZuxSeEPJlMFETwn//ni2cJXcydVKAU+BYY4ewSI3TfkAAADAABbABUCWIgnC7c0+9jHkhXZ/KYqjEHyo+0Z1mwDSI37KnzXyt9EKfKq7FEGgP/aWHyRyQFldTulpROO989MO0BKfv2N6TRuF3+e5vQAAAArAZ/Qakn/ocjqqfPqs/qLEDqw8zVjfiCHwyGYAD/9N3BgGMuqndIAMNsgrAAAAF1Bm9JJ4Q8mUwIT//xyd2WOjEkp6ALLgsMABCRp1odt+VD7GfI8ZXSe3/uwknsEz0PMaSNV5DgA34AU8roE99UFUXN2jrUP6SRngsj8HSZfdcNiYk1jLUQKve2WLP0AAACCQZvzSeEPJlMCE//9YUasGwST7KAAk+hEAL22ZuqSL6oe/YDmNMXik8ACWIgnC5lYPyUWktgQI2fQHySnR7hZ9JAOQ5pkbrBfG00cr/u8DWAK5P2CeQSrNMkq2xu4X51tlPGXPH73UARprcJJ1pld2kPZU+X0v94+ABRnldDk6Mgh8gAAAGdBmhVJ4Q8mUwURPCf//em8vtsa3zOYRCEJGeHdw+t+t/ekkkWWr4Pt1yLwWT5Bo//oOYJAXdRrRnmxu6P7g+Tjf4YYJkAAvjbC92iK+mShRTqUlegFHuEkXJEm1S2ES60ZP/ftrGMEAAAAFgGeNGpJ/31qk/HxvKaf5tRzp6y9mLEAAAAwQZo2SeEPJlMCE//+N57NDB+Wav9jz/33dVVSfeJqezVdIsDskgkc2Afcnih2TOLgAAAAQkGaWEnhDyZTBRE8J//+SG6VKXasuS96ENMoHAP+Pz1nM/FAXvzRmaBLQYWS9z6RM3UzXoABHsu1rHTLxCEJowXPgQAAACMBnndqSf9sqkPo/5HhNhGww0SUImq7IDm4LGuE6EXB0rw7MQAAAHxBmnpJ4Q8mUwU8J//+SG6VKXiiutm1Gt7bEi5K/Q5SEdKs4xcVLUe3S53LPA6516/NPr0fx9J72rs2s+5LVtDwY0+Winc9xPRgWg9yC5HYhWYZ7cInPCIzGDuwT8Y6CWcSWMqnMuNCD3R5r23BZSG9ArqZo2U0LQGGLmzgAAAAGAGemWpJ/2PEsq+HBCoTe+9isQxefS8iwQAAAH5BmpxJ4Q8mUwU8J//+SG6VKX1OKLBVyJFR2faX49Y8ppl1UuCma+FIZ4CY9j/8aGNIqYN/iYt7jVpUAy32Zp4+HH+FNdecRekduMVhDOQj8UniD731aXN6xWJPPSaFriupo6Yxqs64VblTLjH6TA9/9ilIG4rLgHNO25VZWQYAAAATAZ67akn/V/VK+4ch05BdryJZ8QAAAGZBmr5J4Q8mUwU8J//+SE9nHfZdKlbEPGNMHTvmWIsOmAJ3edLgr8O0DWEFfHm+yfJ79TEaEqg7CM+2gt0UDAvwKiq+kZTsNPKfLxRp1MEI21yvyyKBQXJFU8BKwY6TftFlwsednHMAAAAXAZ7dakn/T60ys7YLPZtpNLpZ1JirHYAAAABgQZrfSeEPJlMCE//99Lb5vEdxAGdrA2rN5a14MggFvN9R9jPF4sEMhSP07YZMfyPu4B1x/1xMYjD5GDA0VGqALhAt02cJ5EbfKZiviIzF934MM/jf2kdR7ML/u2VHT6BwAAAAZkGa4UnhDyZTBRE8J//99FSeFvDPBIN6tPEOTwQxxrfrf3pJJF/fH3Wlq+lYOAPOv3fZBt79NzEk1FX83yu09Va9VAWaDl1IjdMxKq58dXNfNrUUBRLd0/0aIY5YXfkOtoiMy9ZsCQAAACABnwBqSf9Jcr/wx7k1uP/kUUgDXmR8oWrZF+s72iLxwAAAAG1BmwJJ4Q8mUwIT//3zSyiffW+zgBfgpY4V6LwRHH5cJmsRLDxsPYp4Dwmxkw/voxcfimAEqgO0S+W1TAq0t5zyswDnkoCjriScF/c06yo5g33DFM1PVzWe97Lca2Y85mrBwTytVo06QY6eP2CBAAAAdEGbI0nhDyZTAhP//fJG3xG4duMgF+G+FwcsQhQhpF3OjSxrNCgTeonsaKM/uUC/Mj0Gfjgqf6FSHEGz6+waAQZNAJKaICXnyymgGsLX13Ep7nljv6VClyAX/nSel2umGMWGiV3rhGUz6jCyhs6ircowREpAAAAAYUGbRUnhDyZTBRE8J//98QHNMKqkuWTA89DHzqPBRbzyPgQ3sgH8sgaATATxnoAbevVIqMtua10xWhymKzMW7+qUEj7SvEKBRtcdwk0zJa1qbtID2mCkWUcMWzIGhH0N6nkAAAAiAZ9kakn/HDEtuhH2iYVzi0WCLSg1vla17wdr9nXUMgrHMwAAAFhBm2dJ4Q8mUwU8J//98QGcyiIakQ/6YugS5mackfuOBhnG/3OrDYpqq30N1SzTRmUm4vMNaOCleog2kclQ6YSeyGGKkG3XcAGB1doObCbIi21g/Zza0oWHAAAAOgGfhmpJ/xvHQ97mFun0BHTa1hQX9EKKH0nKNV5Wd+GT2WcFL3qphwkr1koMJ0PNG516MLQO7tFCWsEAAABXQZuKSeEPJlMCE//98QFfNV5+e8an5GMUl/gTowK1hyPKICeD/yd3QY7CSwSqsFMP+SO4gIKjarN+JprxSXGUsktUN9JKGDNbHtMJ8En7qTbb2eM/nr08AAAAIkGfqEURP/8Sj+JfAlTYtcQ9DbP8626KzHEVNrHcO5VupoAAAAAjAZ/Jakn/EBaKw9nruuDTuosMhifK4zp1gQQ7dBc7V9h3EOMAAABmQZvOSahBaJlMCE///fEASL+FaG6x/zDJUdGNO7EPash7e8RCJ1fXkSyEAbNv0cFNj0YFheODEwccwAF6pVwSAZZtExup8VcM0+YAx46FekGi+BLT7+M9nr+Qz7xa7ARHbltj/DjwAAAAN0Gf7EURL/8K6dCrRZfj5guy+J+kJiRrV9rq2U7xUL5QkVkawOGZkfYwmTGeHMj67FIEyklOFcAAAAAgAZ4LdEn/D3Iy7Ain2EpZ9M/AvIJFaXWeDIoRtVaV4C0AAAAiAZ4Nakn/CavBPu+ptrJcJcbP2WrmcO+9iLsE8WP6zLScmQAAAD5BmhFJqEFsmUwIT//98QAm/7pUqZeEMVzRT6EH9LBllPDGlGNAastE+Q4PF30oKtFuEsHbYHCeZLf2qa/hdQAAAB9Bni9FFS//BpS5PaqTJ4CWfR4Gc18tJLMEXxU7G6ldAAAAHwGeUGpJ/wWk0001Oss7OZXobnR9j+yNUAWMp/vHjs0AAABFQZpUSahBbJlMCE///fEAJuBSu9540w7HKoNIrWcJ4D0M4z2AEppSuWA5Tyuu8imtAwom7FnODd33plVodF4VaWYkgyf3AAAAGkGeckUVL/8GhulAAJkxKLeCzmtuff3FB//4AAAAIQGek2pJ/wNoB6v+U7aU386UAP0Qni7Gjyz2FCCypNXf3AAAAGdBmpZJqEFsmUwUTCf//fEAF8oCv2qbGi/AXU7AYb5SFBPkQdVZMqvyTx4xZ8DRJoa5GZH+ffkURsQotkK3gNhSSn72+1j+Pl85qAHnGDUuxZqLeK3CACQhSgFueAO6QklEAIoD/qopAAAANAGetWpJ/wNoota37ZTw67mQmYAfDhnNwt3ukxmO/lK9gkrJvkoZh65GNpdq1JZqhg+nn88AAAA8QZq3SeEKUmUwIT/98QAlwkJTxXA6GmroTjoHuzjeiaHELtgl2KDAAPZMFe/3nqpRxiVJ7VkhxtHJeYh7AAAAM0Ga2EnhDomUwIT//fEACG0WgaYned0GTKdtfRUexcJNAnWFp4CUNtT7yLYFg6/e1Sj6HQAAAEdBmvlJ4Q8mUwIT//3xABfKAr7x8UXqHcbSY7sfH6YA0YvngBeRjdnjkg5ecZZ1Icq/L4nxG8yWOdTlvK3TtzC34ILamY3r4AAAAHNBmxpJ4Q8mUwIT//3xABfKApRx16Jtc/6cHMJNvUAi2zeKTWpryNKc8AbSgRpKltJVuypOHL0DwF5JtGLlfnesbaGkoFgcgSyOX389LNkLEhL6IHDLuid4Q+Vpd7FAU/x7s9yjx3OXqu+iAQjwQ8YIfBORAAAAcUGbPEnhDyZTBRE8J//98QAZBQKU6cCNariTKhOO78HagCzdbwAKQdRvzmHKPgAasN99gaCSl1BX3dd+OoIIO0B2Z9QovBh6MldUPa7PPqQXcCxWZdLXERI+Rjq1u/X7YiOfA5nM5t+9E2jTQSeu5myaAAAAKwGfW2pJ/wIe7dmh8z5nd5d/RWMcsmhKW2Qdrk/8s9zEYdXR3jB9oTm3gEkAAACMQZtdSeEPJlMCEf/94QA1/8vDzsE0/uFL83tWqeqvL3agRsdC56EdvpJ3urYBllI4PWlxRLP44nm8+uPKVJKBUqpr/ObTPkVB422VX93ZAzMybK6v2h7Wkx+uGXFDwyLKUuHCyx+WGMh05Hih92QssIYnovG1uU0FUQ5yRWTmanYz+g5nFsc7c/hisGEAAAB1QZt/SeEPJlMFETwj//3hAFyCxM1VfhwcKgdki2ElRYV5u7CkLeEq9fUkRtncBIUBcp5i2rwkix2sTZ+fQiCCiNHxlFR7BLEnDi1BTOa60zp9wQ+mcGoMtdKP7UnB76sUyyw5gQo3F6WHf8TQgfHwWY2iSGYwAAAALwGfnmpJ/w3GjCBAUzAs4FPFWf1FHQ84fZaWs1RnBTOnIl8x4eIvbS6wsxzhB7iAAAAAP0GbgUnhDyZTBTwj//3hAAVgFG7HOztLQBKwiW2x7JJAgy2eGwPlJEcJaDcilOf8khZi6qEwoK/5FIXk63dFQwAAABwBn6BqSf8A00/ZHcED0eChZz2M5oh9PsLIWMtjAAAAQ0GboknhDyZTAhH//eEAMKcxCyzsBu5UASdCasAwt0iBULwm68AqJ7oAdzwoRiqZQaG+eqRG1ygBG28Q4WpxoWXpLR8AAABSQZvESeEPJlMFETwj//3hACnRuLu0Zj8oQGk+7e065zP5kIQ4lzle1tPAPa4UjjH00go0zvEFOJn72bjI/3jeBRvRaVcRenIvHv3/KKCGfNeWuAAAABcBn+NqSf8A1pbuRaRth7m13wzcwesPVQAAAEhBm+VJ4Q8mUwIR//3hKl6WOVHbj5Qm4A7Rvv1Q/53m8PxtyaHmV0QgDTTUsbKyLiLIJGK5OGYUJrqdrcOyjUPEJKRh5M51gXcAAABhQZoISeEPJlMCP//8hAAXN/NZJVulEEYAwpnufSqSPXtfGusxaHiOFJm4E4tukSJ9ChLRlllzlpnKhQ0IVlEQuQgcPqrRAQ/Mz3zzoiE0rlN7ZPP8hIDfDczoefGkTsMazQAAACtBniZFET//AJloiqWk+Ao34TYmCeeNCSpUR8zXXHQlBRBMXgXmYuuNzLbRAAAAHgGeR2pJ/wDgmpdyVEUGyEr0PWv0fPHCz1ysIeSxOAAAAEpBmktJqEFomUwI//yEABhzNHyFDRukaW43Ly4OxCvvzeyby41ztNeTBZFmE3f4BogL0/H+qrY57Vmt9co9AgPNlWarCvKSJKwmOQAAACtBnmlFES//AKbns00xbcgKjYh+Pzm06X64vvCY9CDnsSv9vqu4vIaYJ2FRAAAAFgGeimpJ/wDrml2NpG2HyWJtQZpDVhAAAAAxQZqMSahBbJlMCP/8hAAYga6sDG2D/fNrdxkdCHDchRyORhKd3ykt0T5JXjJkpdO28AAAACtBmq1J4QpSZTAj//yEABiQckD0IBL3aW+tIio41qUOS1uDqu3Lv0dHrtbnAAAAOUGaz0nhDomUwU0TG//6WAAyY0JXjBbeAm8x2vihLlUDiLnGnteL/E0qruqmqSAun/APJHfkeauOgQAAAB0Bnu5qSf8A/tXtUPd916FXcMbqNHeq2hN+G5y7gQAAAD9BmvBJ4Q8mUwI3//pYADJ6a4OfVADIoQIWdvlNv2LtwcqT3QhJEQe00yxPNhZc0UsBrAB9Yb6URuYPhaxpEmgAAAA4QZsRSeEPJlMCN//6WAAzumtuLqADfuhFSAqjXV3UnxzR3B3Me4ChTPqyTB9DWCsXVIQZ4GMXhIYAAABXQZszSeEPJlMFETxv+lgAV0n0cRfYgBTz0DMm4C3uq5D7VChQAT8tDxFNzp4YBzIVbXKoxtubA9F7dQf8JIRDEUqkxeFX9x35b11DSBmLqtA4rJi8wRshAAAAGgGfUmpJ/wG6roH9h4JnRifQ9qB9uv3iD/R0AAAAYkGbVUnhDyZTBTxf+lgAWQMwPRF1QApNcyVKA0w1TXvfjhMoIRoV4o/14pOrxqF2fgTPS7cq+YhAhS6y7LM+Bsz9+ICx2zBK+OeiVZUElKzIbDbe5luiOA9/Sw41YondyI7BAAAALQGfdGpJ/wLq5jEXdd+hNQXS/yLJgKE3G4DZoFPSMl+gnlOO/AdryVWhU+ZJGQAAAHtBm3ZJ4Q8mUwIv//pYAFuhPRNegN8AsXaTfFXuvOacbUbGm/zOWwwBCS5nPCdV5gz7+Q1tPFxrDpDJp0ruPGVDo7/bj651Rtv0LQtDU1+Sm1nM2orgmyv7R56B2nM7rXLewvRH6HD9BDMgTEUq7Uam4eK0udrfQUHHMqwAAABVQZuXSeEPJlMCL//6WACYDEQqb9pZN/gByO0zP6Ml8qTGylt0lIcTTrGie9IVosLGWCm82x3RT+i/QN+Ace9uQdC8PxUZfXafoTErdxAezyldLGxwWQAAAHlBm7lJ4Q8mUwURPE/zIAS/qka6/8mB+HtwJSrRBYGa1e8QNsDa4NUIkC+0s23rRDluHYmMWDnSqGkPILuogvEKJ1I2DcEPBGyqwR4YNRY0ovsKX7ialvdoCmF+WnNmRe4p4DBEVnF9wNcloukOJG5H6KdcOBl73cAJAAAAHAGf2GpJ/wMlSm46x2iBnW0EA5Yf3i23l6UceOsAAABSQZvdSeEPJlMCX4cAHQi9uirygEkAaHYPB9nPTff87inZxVeUCpC3ZdVljvVJnck5I+IHsZjQyOwHr1LesZ33M7WdPWq8f1MwCk4cOqtwOs/ymQAAAGdBn/tFET//A6KHkQj2NCh0P9om8fxPzOq74evER+vP/C/jn3w4oVJJFHRscVvSSGv0pHbOzeQYN7mRG9rvbPDoc1aq4YuybUVMPzNt2sQGSZMcdyAERTyP+FiCQCOHXGsxAdLBgxcLAAAAJAGeGnRJ/wVGQF/YaXXnmiGVReOBCloQ7zJG99l3CjH+MlMpgQAAAC0BnhxqSf8FUPJdbXYEDU/A2eirUFDpmuLLr0ohyyOwkXOB0hy4EYlUyFbyPKcAAABFQZoeSahBaJlMD/8AAU8cBjEDJQEXfe7spY3LFs3cOX9b1vCrQHAYGygZLpKVBNfcjzqXDHL6AW8HDgwvJBulZKg/PBjAAAAAIkGaP0nhClJlMCT/AAU/FR3uglR9oNDww7/DF9HDP5hoKaA=" download="sample.mp4">Save sample MP4</a>
+</section>
+<section id="preview-shelf">
+<form id="add"><label for="url">Einthusan movie URL</label><div><input id="url" type="url" maxlength="2048" required placeholder="Paste a movie watch link" autocomplete="off"><button>Submit</button></div></form>
+<p id="message" role="status"></p><h2>Movies</h2><p id="empty">Loading library…</p><ul id="movies"></ul></section></main>
+<dialog id="confirm-delete" aria-labelledby="confirm-title" aria-describedby="confirm-detail">
+  <h2 id="confirm-title">Delete movie?</h2><p id="confirm-detail"></p>
+  <form method="dialog"><button value="no" autofocus>No, keep movie</button>
+    <button value="yes" class="delete">Yes, delete</button></form>
+</dialog>
+<script>async function requestJSON(path, options) {
+  const response = await fetch(path, options), data = await response.json();
+  if (!response.ok) throw Error(data.error || 'Request failed');
+  return data;
+}
+
+function mountLibrary(api = requestJSON, movieHref = id => '/movies/' + id) {
+  const list = document.querySelector('#movies'), empty = document.querySelector('#empty'), message = document.querySelector('#message');
+  const rows = new Map();
+  let selected = '', sequence = 0;
+  let confirming = false;
+  const dialog = document.querySelector('#confirm-delete');
+  dialog.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    const choice = {y:'yes', n:'no'}[event.key.toLowerCase()];
+    if (choice) { event.preventDefault(); dialog.close(choice); }
+  });
+  function confirmDelete(movie) {
+    const warning = movie.watching ? 'Someone is watching. Their playback will stop. ' : '';
+    document.querySelector('#confirm-detail').textContent = warning + 'Remove “' + movie.title + '” and all its downloaded files?';
+    dialog.returnValue = 'no';
+    return new Promise(resolve => {
+      dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), {once:true});
+      dialog.showModal();
+      dialog.querySelector('[value="no"]').focus();
+    });
+  }
+  const write = {'Content-Type':'application/json','X-Library-Request':'1'};
+  function stateText(movie) {
+    return ({queued:'Queued', resolving:'Opening source…', downloading:'Play now · ' + movie.percent + '% downloaded',
+      ready:'Ready to play', failed:'Unavailable · submit the link again to retry', deleting:'Removing…'})[movie.state];
+  }
+  function render(movie) {
+    let row = rows.get(movie.id);
+    if (!row) {
+      row = document.createElement('li');
+      row.innerHTML = '<div><a></a><small></small></div><button type="button" class="delete">Delete</button>';
+      rows.set(movie.id, row); list.appendChild(row);
+      row.querySelector('button').onclick = async () => {
+        if (confirming) return;
+        confirming = true;
+        try {
+          const path = '/movies/' + movie.id;
+          const current = await api(path + '/status');
+          if (!await confirmDelete(current)) return;
+          await api(path, {method:'DELETE',headers:write});
+          message.textContent = 'Removing ' + current.title + '.'; await refresh();
+        } catch (error) { message.textContent = error.message; }
+        finally { confirming = false; }
+      };
+    }
+    const link = row.querySelector('a');
+    link.href = movieHref(movie.id); link.textContent = movie.title;
+    row.querySelector('small').textContent = stateText(movie);
+    row.querySelector('button').disabled = movie.state === 'deleting';
+    row.classList.toggle('current', movie.id === selected);
+  }
+  async function refresh() {
+    const request = ++sequence;
+    try {
+      const movies = await api('/api/movies');
+      if (request !== sequence) return;
+      const ids = new Set(movies.map(movie => movie.id));
+      for (const [id,row] of rows) if (!ids.has(id)) { row.remove(); rows.delete(id); }
+      movies.forEach(render);
+      empty.textContent = movies.length ? '' : 'Your library is empty. Submit a movie link to get started.';
+      empty.hidden = !!movies.length;
+    } catch { message.textContent = 'Cannot reach the library. Retrying…'; }
+  }
+  document.querySelector('#add').onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget, field = form.querySelector('input'), submit = form.querySelector('button');
+    submit.disabled = true;
+    try {
+      const data = await api('/api/movies', {method:'POST',headers:write,body:JSON.stringify({url:field.value})});
+      selected = data.movie.id; message.textContent = data.message + ': ' + data.movie.title; field.value = '';
+      await refresh(); rows.get(selected)?.scrollIntoView({block:'nearest'});
+    } catch (error) { message.textContent = error.message; }
+    finally { submit.disabled = false; }
+  };
+  refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 3500);
+  return refresh;
+}
+</script><script>(() => {
+  const movies = new Map();
+  const shelf = document.querySelector('#preview-shelf');
+  const player = document.querySelector('#preview-player');
+  const video = player.querySelector('video');
+  const heading = document.querySelector('h1');
+  const example = document.querySelector('#example');
+
+  function seed() {
+    movies.clear();
+    movies.set('harbour', {id:'harbour', title:'Harbour at Dawn', state:'ready'});
+    movies.set('night-train', {id:'night-train', title:'The Night Train', started:Date.now() - 6000});
+  }
+  function summary(movie) {
+    if (!movie.started) return {...movie, percent:100};
+    const percent = Math.min(100, Math.floor((Date.now() - movie.started) / 250));
+    return {...movie, percent, state:percent === 100 ? 'ready' : 'downloading'};
+  }
+  function demoAPI(path, options = {}) {
+    if (path === '/api/movies') {
+      if (!options.method) return Array.from(movies.values(), summary);
+      const url = new URL(JSON.parse(options.body).url);
+      const code = url.pathname.match(/^\/movie\/watch\/([\w-]{1,80})\/?$/)?.[1];
+      if (!code || url.protocol !== 'https:' || url.username || url.password ||
+          !['einthusan.tv', 'www.einthusan.tv'].includes(url.host)) {
+        throw Error('Use an HTTPS Einthusan movie watch link.');
+      }
+      if (movies.has(code)) return {movie:summary(movies.get(code)), message:'Already in your library'};
+      const movie = {id:code, title:'Preview: ' + code, started:Date.now()};
+      movies.set(code, movie);
+      return {movie:summary(movie), message:'Added'};
+    }
+    const id = path.split('/')[2];
+    if (!movies.has(id)) throw Error('Movie removed');
+    if (options.method === 'DELETE') return movies.delete(id);
+    return summary(movies.get(id));
+  }
+  function navigate() {
+    const movie = movies.get(location.hash.slice('#movie/'.length));
+    const playing = location.hash.startsWith('#movie/') && !!movie;
+    video.pause();
+    video.currentTime = 0;
+    shelf.hidden = playing;
+    player.hidden = !playing;
+    example.hidden = playing;
+    document.body.classList.toggle('player', playing);
+    heading.textContent = playing ? movie.title : 'Movie library';
+    document.title = heading.textContent + ' · Interactive demo';
+  }
+  seed();
+  const refresh = mountLibrary(demoAPI, id => '#movie/' + id);
+  video.src = document.querySelector('#save-sample').href;
+  example.onclick = () => {
+    const field = document.querySelector('#url');
+    field.value = 'https://einthusan.tv/movie/watch/Rainfall/';
+    field.focus();
+  };
+  document.querySelector('#reset').onclick = () => {
+    seed();
+    document.querySelector('#add').reset();
+    document.querySelector('#message').textContent = '';
+    location.hash = 'library';
+    navigate();
+    refresh();
+  };
+  window.addEventListener('hashchange', navigate);
+  navigate();
+})();
+</script></html>
